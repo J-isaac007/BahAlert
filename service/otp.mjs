@@ -123,7 +123,7 @@ export function startOtp({ db, auth }) {
       }
     } catch (err) {
       console.error(`otp ${uid}:`, err.message);
-      await reply(uid, { status: 'error' }).catch(() => {});
+      await reply(uid, { status: 'error', code: null }).catch(() => {}); // the next "Text me a code" starts fresh
     } finally {
       busy.delete(uid);
     }

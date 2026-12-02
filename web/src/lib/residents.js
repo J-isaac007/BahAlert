@@ -12,7 +12,8 @@ export async function requestCode(phoneInput) {
   // A throwaway anonymous login owns the request until the code checks out
   if (!auth.currentUser?.isAnonymous) await signInAnonymously(auth);
   const uid = auth.currentUser.uid;
-  await update(ref(db, `otpRequests/${uid}`), { phone, requestedAt: serverTimestamp() });
+  // code: null drops a code left from a failed try, so the service sends a new one instead of re-checking it
+  await update(ref(db, `otpRequests/${uid}`), { phone, requestedAt: serverTimestamp(), code: null });
   return uid;
 }
 
