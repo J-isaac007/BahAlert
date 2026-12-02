@@ -243,6 +243,21 @@ the alerts, and runs the Telegram bot.
 4. **Admin → Sensors:** switch on alerts for real sensors only, and keep simulated ones off. The switch at the
    top pauses all messages.
 
+### Run the alert service on GitHub
+
+The live site only needs the service running *somewhere*. To run it on GitHub instead of a laptop:
+
+1. Once: repo Settings → Secrets and variables → Actions → add `TELEGRAM_BOT_TOKEN` (and later
+   `SMS_GATEWAY_USER` and `SMS_GATEWAY_PASS`). It also uses the `FIREBASE_SERVICE_ACCOUNT` and
+   `VITE_FIREBASE_DATABASE_URL` secrets the simulator uses.
+2. **Start:** Actions → *Alert service* → Run workflow → mode `start` (up to 350 minutes per run, so start it
+   again after about 6 hours).
+3. **Stop:** run it again with mode `stop`, or cancel the running job.
+
+Only one alert service can run at a time: if one is already online (on a laptop or on GitHub), a new one waits
+40 seconds to make sure, then exits. Without the SMS secrets, sign-up codes are a dry run and only appear in the
+job's log (Actions → the running job → *Run alert service*).
+
 **What residents receive**
 
 | When | Message |

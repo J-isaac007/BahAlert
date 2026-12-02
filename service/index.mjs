@@ -25,6 +25,25 @@ const startedAt = Date.now();
 
 console.log(`BahAlert alert service · SMS ${smsConfigured() ? 'on' : 'DRY RUN (no SMS_GATEWAY_USER/PASS)'} · Telegram ${telegramConfigured() ? 'on' : 'off (no TELEGRAM_BOT_TOKEN)'}`);
 
+// The website reads this to show whether sign-up codes and Telegram linking will work right now
+const statusRef = db.ref('settings/service');
+
+// Only one alert service at a time (laptop or GitHub Actions): two would both text sign-up codes,
+// fight over the Telegram bot and race on alerts. A live one beats every 30 s, so watch for 40 s.
+async function anotherServiceRunning() {
+  const offset = (await db.ref('.info/serverTimeOffset').once('value')).val() ?? 0; // .info can't use get()
+  const first = (await statusRef.child('heartbeatAt').get()).val();
+  if (!first || Date.now() + offset - first > 90_000) return false;
+  console.log('Another alert service was online a moment ago; checking for 40 s whether it still is…');
+  await new Promise((resolve) => setTimeout(resolve, 40_000));
+  const again = (await statusRef.child('heartbeatAt').get()).val();
+  return Boolean(again) && again !== first;
+}
+if (await anotherServiceRunning()) {
+  console.error('Another alert service is already running (a laptop, or Actions > Alert service). Stop that one first.');
+  process.exit(1);
+}
+
 const stopOtp = startOtp({ db, auth });
 const alerts = startAlerts({ db, siteUrl, startedAt });
 
@@ -57,8 +76,6 @@ if (telegramConfigured()) {
   }
 }
 
-// The website reads this to show whether sign-up codes and Telegram linking will work right now
-const statusRef = db.ref('settings/service');
 const beat = () =>
   statusRef
     .set({ heartbeatAt: ServerValue.TIMESTAMP, startedAt, sms: smsConfigured(), telegramBot: botUsername })
