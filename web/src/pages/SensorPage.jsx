@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { ChevronLeft, Clock, Download, Navigation, OctagonAlert, Thermometer, TriangleAlert, WifiOff } from 'lucide-react';
+import { ChevronLeft, Clock, Download, Navigation, OctagonAlert, TriangleAlert, WifiOff } from 'lucide-react';
 import AlertTable from '../components/alerts/AlertTable.jsx';
 import EtaCard from '../components/sensor/EtaCard.jsx';
 import LevelChart from '../components/sensor/LevelChart.jsx';
@@ -19,7 +19,6 @@ const CSV_COLUMNS = [
   { key: 'ts', label: 'time', format: (ts) => new Date(ts).toISOString() },
   { key: 'levelCm', label: 'level_cm' },
   { key: 'distanceCm', label: 'distance_cm' },
-  { key: 'tempC', label: 'temp_c' },
 ];
 
 const clock = (ts) => new Date(ts).toLocaleTimeString('en-PH', { timeStyle: 'short' });
@@ -97,7 +96,6 @@ export default function SensorPage() {
   // Offline: the last readings are stale, so no rate or overflow estimate (same as the map popup)
   const liveRate = sensor.online ? rate : null;
   const eta = sensor.online ? minutesToOverflow(level, rate, sensor.config.dangerCm) : { kind: 'unknown', minutes: null };
-  const tempC = sensor.live?.tempC;
   const csv = () => downloadCsv(`${sensor.id}-${range}.csv`, toCsv(readings, CSV_COLUMNS));
 
   return (
@@ -149,7 +147,7 @@ export default function SensorPage() {
             </div>
           </div>
 
-          <EtaCard eta={eta} levelCm={level} dangerCm={sensor.config.dangerCm} offline={!sensor.online} className="fw-rise fw-d2" />
+          <EtaCard eta={eta} levelCm={level} dangerCm={sensor.config.dangerCm} offline={!sensor.online} className="fw-rise fw-d2 sensor-stats__tall" />
           <StatCard
             label="Rise rate"
             value={liveRate == null ? '—' : liveRate.toFixed(1)}
@@ -163,20 +161,7 @@ export default function SensorPage() {
             icon={peak ? Clock : undefined}
             className="fw-rise fw-d4"
           />
-          <StatCard
-            label="Air temperature"
-            value={Number.isFinite(tempC) ? `${tempC.toFixed(1)} °C` : '—'}
-            hint="Corrects the speed of sound"
-            icon={Thermometer}
-            className="fw-rise fw-d5 only-desktop"
-          />
         </div>
-        {Number.isFinite(tempC) && (
-          <p className="fw-body-s only-mobile" style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: -8 }}>
-            <Thermometer size={16} aria-hidden="true" />
-            Air {tempC.toFixed(1)} °C — used to correct the speed of sound
-          </p>
-        )}
 
         <section className="panel panel--chart" aria-labelledby="hist">
           <div className="chart-head">

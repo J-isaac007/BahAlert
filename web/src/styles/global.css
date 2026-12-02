@@ -179,6 +179,11 @@ h1, h2, h3, p { margin: 0; }
 .danger-strip--offline { background: var(--status-offline-subtle); color: var(--status-offline-text); border: 1px solid currentColor; }
 .sensor-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: var(--space-4); }
 .gauge-card { display: flex; gap: var(--space-4); align-items: center; padding: var(--space-4); border-radius: var(--radius-lg); background: var(--bg-surface); border: 1px solid var(--border-default); grid-row: span 2; }
+/* Desktop: water level | minutes to overflow | rise rate over max, two rows with no empty cells */
+@media (min-width: 1024px) {
+  .sensor-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sensor-stats .sensor-stats__tall { grid-row: span 2; }
+}
 .gauge-card__info { display: flex; flex-direction: column; gap: var(--space-2); font-size: 14px; line-height: 20px; font-weight: 600; }
 .chart-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .chart-head h2 { margin-right: auto; }

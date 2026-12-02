@@ -10,9 +10,9 @@ listen to `/devices` without downloading every reading.
 /devices/{deviceId}
   meta:    { name, barangay, lat, lng, dangerRadiusM }            admin writes
   config:  { sensorHeightCm, yellowCm, redCm, dangerCm, intervalSec, boardDistances? }   admin writes, device reads
-  live:    { levelCm, distanceCm, tempC, batteryV, status, ts }   device writes every ~2 s
+  live:    { levelCm, distanceCm, batteryV, status, ts }   device writes every ~2 s
 
-/readings/{deviceId}/{pushId}   { levelCm, distanceCm, tempC, ts }        device pushes every ~5 s
+/readings/{deviceId}/{pushId}   { levelCm, distanceCm, ts }        device pushes every ~5 s
 /alerts/{deviceId}/{pushId}     { from, to, levelCm, ts, ack }            device pushes on status change
 /stats/{deviceId}/{yyyy-mm-dd}  { maxLevelCm, redMinutes }                device updates (Asia/Manila date)
 
@@ -42,8 +42,7 @@ simulated sensors.
 |---|---|---|
 | `ts` | number | Unix **milliseconds**. Firmware and simulator use server time (`{".sv": "timestamp"}`); the website measures age against server time too. |
 | `levelCm` | number | `sensorHeightCm − distanceCm`. 1 decimal. |
-| `distanceCm` | number | Raw sensor → water distance after temperature correction. |
-| `tempC` | number | DS18B20 reading. Omit if sensor missing. |
+| `distanceCm` | number | Raw sensor → water distance. No air temperature is measured: the production radar needs no correction. (The older, unbuilt `floodwatch_esp32` design also wrote a `tempC`; the website ignores it.) |
 | `batteryV` | number | Battery voltage from the divider, 2 decimals. `live` only — not stored in `readings`. |
 | `status` | string | `green` \| `yellow` \| `red`. Device computes from `config`. Website adds `offline` itself when `ts` is older than 60 s — **device never writes `offline`**. |
 | `from` / `to` | string | Status before / after the change. |

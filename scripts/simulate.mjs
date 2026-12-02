@@ -43,14 +43,13 @@ async function tick() {
       const s = state[id];
       const levelCm = round1(levelAt(now, s.phase));
       const distanceCm = round1(config.sensorHeightCm - levelCm);
-      const tempC = round1(28 + Math.random());
       const batteryV = Math.round((12.6 + Math.random() * 0.2) * 100) / 100;
       const status = statusOf(levelCm, config);
-      const jobs = [db.ref(`devices/${id}/live`).set({ levelCm, distanceCm, tempC, batteryV, status, ts })];
+      const jobs = [db.ref(`devices/${id}/live`).set({ levelCm, distanceCm, batteryV, status, ts })];
 
       if (now - s.lastReading >= READING_EVERY_MS) {
         s.lastReading = now;
-        jobs.push(db.ref(`readings/${id}`).push({ levelCm, distanceCm, tempC, ts }));
+        jobs.push(db.ref(`readings/${id}`).push({ levelCm, distanceCm, ts }));
       }
 
       if (s.status && s.status !== status) {
