@@ -63,7 +63,7 @@ dangerCm           -> the "overflow" line used by minutes-to-overflow
 
 `config.boardDistances` `{ yellow, red, danger }` (cm from the sensor to the water) is set only for a board that
 picks its colour from **distance** instead of from `config`: the prototype (`bah-001`), whose sketch says LOW at
-40 cm, MEDIUM at 30 cm and HIGH at 23 cm. Admin > Sensors > Calibrate then sets `yellowCm = height − yellow`
+40 cm, MEDIUM at 36 cm and HIGH at 33 cm (`LOW_DIST_CM`, `MEDIUM_DIST_CM`, `HIGH_DIST_CM`). Admin > Sensors > Calibrate then sets `yellowCm = height − yellow`
 (and the same for red and danger), so the chart and gauge lines keep matching the board's colours.
 
 ## Resident alerts (SMS + Telegram)
